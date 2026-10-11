@@ -1,5 +1,5 @@
 // services/loginService.js
-import { api } from "./api";
+import { api, reiniciarEstadoSesion } from "./api";
 import * as SecureStore from "expo-secure-store";
 
 export const loginService = {
@@ -19,6 +19,7 @@ export const loginService = {
       if (data && data.ok && data.token) {
         // Guardamos el token encriptado en el llavero del teléfono
         await SecureStore.setItemAsync("token_jwt_cem", data.token);
+        reiniciarEstadoSesion();
         return data; // Retornamos toda la data (usuario, rol, nombre, etc.)
       } else {
         // Lanzamos un error con el mensaje que venga de MariaDB/PHP
@@ -30,7 +31,7 @@ export const loginService = {
     }
   },
 
-    // Elimina el token del dispositivo para cerrar la sesión
+  // Elimina el token del dispositivo para cerrar la sesión
   async cerrarSesion() {
     await SecureStore.deleteItemAsync("token_jwt_cem");
   },
