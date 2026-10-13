@@ -36,8 +36,7 @@ export const Citas = () => {
         );
 
     // Extraemos doctores únicos de las citas que llegaron del backend
-    const listaDoctores = [...new Map(citas.map((c) => [c.doctor, { nombre: c.doctor }])).values()];
-
+    const listaDoctores = [...new Map(citas.map((c) => [c.doctor, { id: c.doctor, nombre: c.doctor }])).values()];
     // Si no eligió ninguno aún, mostramos el primero automáticamente
     const doctorSeleccionado = doctorActual ?? listaDoctores[0]?.nombre ?? "";
 
@@ -47,9 +46,9 @@ export const Citas = () => {
     const citasDelDoctor = citas.filter((c) => c.doctor === doctorSeleccionado);
 
     const stats = {
-        total: citas.length,
-        pendientes: citas.filter((c) => c.estado === "Pendiente").length,
-        completadas: citas.filter((c) => c.estado === "Realizadas").length,
+        total: citasDelDoctor.length,
+        pendientes: citasDelDoctor.filter((c) => c.estado === "Pendiente").length,
+        completadas: citasDelDoctor.filter((c) => c.estado === "Realizadas").length,
     };
 
     return (
@@ -58,7 +57,12 @@ export const Citas = () => {
                 style={styles.scrollView}
                 showsVerticalScrollIndicator={false}
                 refreshControl={
-                    <RefreshControl refreshing={refrescando} onRefresh={onPullToRefresh} colors={["#387adf"]} tintColor="#387adf" />
+                    <RefreshControl
+                        refreshing={refrescando}
+                        onRefresh={onPullToRefresh}
+                        colors={["#387adf"]}
+                        tintColor="#387adf"
+                    />
                 }
             >
                 <StatusBar style="dark" />

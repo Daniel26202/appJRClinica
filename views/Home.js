@@ -1,5 +1,16 @@
 import React, { useState } from "react";
-import { StyleSheet, Text, View, ScrollView, useWindowDimensions, Modal, TouchableOpacity, Alert, Platform } from "react-native";
+import {
+    StyleSheet,
+    Text,
+    View,
+    ScrollView,
+    useWindowDimensions,
+    Modal,
+    TouchableOpacity,
+    Alert,
+    Platform,
+    RefreshControl,
+} from "react-native";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { Card } from "../components/Card";
 import { SubmitButton } from "../components/SubmitButton";
@@ -39,8 +50,17 @@ const formatearFecha = (date) => {
     return `${y}-${m}-${d}`;
 };
 
+
 export function Home() {
-    const { citas, cargando, error } = useCitas();
+    const [refrescando, setRefrescando] = useState(false);
+
+    const onPullToRefresh = async () => {
+        setRefrescando(true);
+        await Promise.all([onPullToRefreshCitas(), refrescarTodo()]);
+        setRefrescando(false);
+    };
+    const { citas, cargando, error, onPullToRefresh: onPullToRefreshCitas } = useCitas();
+
     const {
         especialidades,
         totalEspecialidades,
@@ -52,6 +72,7 @@ export function Home() {
         cargandoSintomas,
         errorSintomas,
         cargarSintomas,
+        refrescarTodo,
     } = useEstadisticas();
 
     const { DarkMode, theme } = useTheme();
@@ -128,7 +149,12 @@ export function Home() {
     };
 
     return (
-        <ScrollView style={theme.container}>
+        <ScrollView
+            style={theme.container}
+            refreshControl={
+                <RefreshControl refreshing={refrescando} onRefresh={onPullToRefresh} colors={["#387adf"]} tintColor="#387adf" />
+            }
+        >
             <View style={styles.content}>
                 <Card color={"#387adf"}>
                     <Text style={styles.title_card}>Pacientes Recuperados: 2</Text>

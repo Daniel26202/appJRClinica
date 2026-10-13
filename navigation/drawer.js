@@ -4,6 +4,8 @@ import { Ionicons } from "@expo/vector-icons";
 
 import { HomeStackScreen, SettingsStackScreen, ProfileStackScreen, HospitalizationStackScreen, CitasStackScreen } from "./stacks";
 import { useTheme } from "../hooks/useTheme";
+// para el drawer personalizado (con el botón de cerrar sesión al final)
+import { DrawerContent } from "../components/nav/DrawerContent";
 
 const Drawer = createDrawerNavigator();
 
@@ -13,6 +15,9 @@ export function MainDrawer() {
         //
 
         <Drawer.Navigator
+            // para colocar un drawer personalizado (con el botón de cerrar sesión al final)
+            drawerContent={(props) => <DrawerContent {...props} />}
+            
             screenOptions={{
                 headerShown: false,
                 drawerActiveTintColor: "#387adf",

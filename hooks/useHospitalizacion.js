@@ -45,12 +45,18 @@ export function useHospitalizacion() {
                 id: h.id_hospitalizacion,
                 paciente: `${h.nombre_p} ${h.apellido_p}`,
                 cedula: h.cedula,
+                nacionalidad: h.nacionalidad, 
                 edad: h.edad,
                 ingreso: h.fecha_hora_inicio,
+                fechaFinal: h.fecha_hora_final, 
                 diagnostico: h.diagnostico ?? "Sin diagnóstico",
                 historial: h.historiaclinica ?? "Sin historial",
                 doctor: `${h.nombre_d} ${h.apellido_d}`,
                 status: mapearSeveridad(h.severidad),
+                severidadTexto: h.severidad, 
+                estadoHospitalizacion: h.estado_h, 
+                precioHoras: h.precio_horas, 
+                total: h.total, 
             }));
 
             setPacientes(mapeados);

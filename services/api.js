@@ -27,7 +27,7 @@ export const api = {
             }
             return json;
         } catch (error) {
-            console.error(`[API GET ERROR] ${endpoint}:`, error);
+            // console.error(`[API GET ERROR] ${endpoint}:`, error);
             throw error;
         }
     },
@@ -55,7 +55,7 @@ export const api = {
             }
             return json;
         } catch (error) {
-            console.error(`[API POST ERROR] ${endpoint}:`, error);
+            // console.error(`[API POST ERROR] ${endpoint}:`, error);
             throw error;
         }
     },

@@ -3,28 +3,12 @@ import { View, Text, StyleSheet, ScrollView, Switch, TouchableOpacity, Alert } f
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../hooks/useTheme";
 
-import { loginService } from "../services/loginService";
-
 export function Settings({ navigation }) {
     const { DarkMode, setDarkMode, theme } = useTheme();
 
     const [notifications, setNotifications] = useState(true);
     const [autoSync, setAutoSync] = useState(false);
 
-    const handleLogout = () => {
-    
-        Alert.alert("Cerrar Sesión", "¿Estás seguro de que deseas cerrar sesión?", [
-            { text: "Cancelar", style: "cancel" },
-            {
-                text: "Cerrar Sesión",
-                onPress: async () => {
-                    await loginService.cerrarSesion(); // borra el token
-                    navigation.replace("Login");
-                },
-                style: "destructive",
-            },
-        ]);
-    };
     return (
         <ScrollView style={theme.container}>
             <View style={styles.content}>
@@ -131,15 +115,6 @@ export function Settings({ navigation }) {
                     </TouchableOpacity>
                 </View>
 
-                {/* Acciones Peligrosas */}
-                <View style={theme.section}>
-                    <TouchableOpacity style={[theme.settingItem, theme.dangerButton]} onPress={handleLogout}>
-                        <View style={styles.settingInfo}>
-                            <Ionicons name="log-out" size={22} color="#e74c3c" />
-                            <Text style={[theme.settingLabel, theme.dangerText, styles.textContainer]}>Cerrar Sesión</Text>
-                        </View>
-                    </TouchableOpacity>
-                </View>
             </View>
         </ScrollView>
     );

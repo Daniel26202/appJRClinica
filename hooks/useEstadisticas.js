@@ -40,6 +40,11 @@ export function useEstadisticas() {
         }
     }, []);
 
+    // combina ambas cargas en una sola llamada para el pull-to-refresh de Home
+    const refrescarTodo = useCallback(async () => {
+        await Promise.all([cargarEspecialidades(), cargarSintomas()]);
+    }, [cargarEspecialidades, cargarSintomas]);
+
     useEffect(() => {
         cargarEspecialidades();
         cargarSintomas();
@@ -56,5 +61,6 @@ export function useEstadisticas() {
         cargandoSintomas,
         errorSintomas,
         cargarSintomas,
+        refrescarTodo,
     };
 }
