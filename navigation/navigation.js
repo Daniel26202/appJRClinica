@@ -6,6 +6,7 @@ import { Login } from "../views/Login";
 import { RecuperarPassword } from "../views/recuperarPassword";
 import { Settings } from "../views/Settings";
 import { MainDrawer } from "../navigation/drawer";
+import {navigationRef} from "./navigationRef";
 
 import { useTheme } from "../hooks/useTheme";
 
@@ -14,7 +15,7 @@ const Stack = createStackNavigator ();
 export function Navigation() {
     const { DarkMode } = useTheme();
     return (
-        <NavigationContainer>
+        <NavigationContainer ref={navigationRef}>
             <Stack.Navigator
                 initialRouteName="Login"
                 screenOptions={{
