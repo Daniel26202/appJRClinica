@@ -92,7 +92,10 @@ export function Settings({ navigation }) {
                 <View style={theme.section}>
                     <Text style={styles.sectionTitle}>Información</Text>
 
-                    <TouchableOpacity style={theme.settingItem}>
+                    <TouchableOpacity
+                        style={theme.settingItem}
+                        onPress={() => Alert.alert("Acerca de", "CEM Jehová Rafa — versión 1.0.0")}
+                    >
                         <View style={styles.settingInfo}>
                             <Ionicons name="information-circle" size={22} color="#387adf" />
                             <View style={styles.textContainer}>
@@ -103,7 +106,12 @@ export function Settings({ navigation }) {
                         <Ionicons name="chevron-forward" size={20} color="#797979" />
                     </TouchableOpacity>
 
-                    <TouchableOpacity style={theme.settingItem}>
+                    <TouchableOpacity
+                        style={theme.settingItem}
+                        onPress={() =>
+                            Alert.alert("Ayuda y Soporte", "Contacta al administrador del sistema para soporte técnico.")
+                        }
+                    >
                         <View style={styles.settingInfo}>
                             <Ionicons name="help-circle" size={22} color="#387adf" />
                             <View style={styles.textContainer}>
@@ -114,7 +122,6 @@ export function Settings({ navigation }) {
                         <Ionicons name="chevron-forward" size={20} color="#797979" />
                     </TouchableOpacity>
                 </View>
-
             </View>
         </ScrollView>
     );

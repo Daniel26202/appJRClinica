@@ -1,9 +1,24 @@
-import { useState, useMemo, createContext, useContext } from "react";
+import { useState, useEffect, useMemo, createContext, useContext } from "react";
 import { StyleSheet } from "react-native";
+import * as SecureStore from "expo-secure-store";
+
 const ThemeContext = createContext();
 // contenedor del la lógica y lo que se va a utilizar en el tema
 export const ThemeCont = ({ children }) => {
-    const [DarkMode, setDarkMode] = useState(false);
+    const [DarkMode, setDarkModeState] = useState(false);
+
+    // al abrir la app, lee la preferencia guardada antes de que el usuario toque nada
+    useEffect(() => {
+        SecureStore.getItemAsync("modo_oscuro").then((valor) => {
+            if (valor === "true") setDarkModeState(true);
+        });
+    }, []);
+
+    // actualiza la pantalla Y guarda la preferencia
+    const setDarkMode = (valor) => {
+        setDarkModeState(valor);
+        SecureStore.setItemAsync("modo_oscuro", valor ? "true" : "false");
+    };
 
     const theme = useMemo(() => {
         return StyleSheet.create({

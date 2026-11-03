@@ -20,7 +20,12 @@ export function useEstadisticas() {
             setEspecialidades(datos.especialidades ?? []);
             setTotalEspecialidades(datos.totalEspecialidades?.total_servicios_por_cita ?? 0);
         } catch (err) {
-            setErrorEspecialidades(err.message || "No se pudieron cargar las especialidades.");
+            const esErrorDeRed = err.message === "Network request failed";
+            setErrorEspecialidades(
+                esErrorDeRed
+                    ? "No se pudo conectar. Verifica tu red."
+                    : err.message || "No se pudieron cargar las especialidades.",
+            );
         } finally {
             setCargandoEspecialidades(false);
         }
@@ -34,7 +39,12 @@ export function useEstadisticas() {
             setSintomas(datos.sintomas ?? []);
             setTotalSintomas(datos.totalSintomas?.total ?? 0);
         } catch (err) {
-            setErrorSintomas(err.message || "No se pudieron cargar los síntomas.");
+            const esErrorDeRed = err.message === "Network request failed";
+            setErrorSintomas(
+                esErrorDeRed
+                    ? "No se pudo conectar. Verifica tu red."
+                    : err.message || "No se pudieron cargar los síntomas.",
+            );
         } finally {
             setCargandoSintomas(false);
         }

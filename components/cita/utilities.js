@@ -37,5 +37,6 @@ export const formatFecha = (fecha) => {
         year: "numeric",
         month: "long",
         day: "numeric",
+        timeZone: "America/Caracas",
     });
 };

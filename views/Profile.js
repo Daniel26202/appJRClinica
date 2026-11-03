@@ -184,7 +184,7 @@ export const Profile = () => {
                             <Text style={styles.sectionTitle}>Información Profesional</Text>
 
                             <View style={theme.infoCard}>
-                                <Text style={theme.label}>Especialidad:</Text>
+                                <Text style={theme.label}>{perfil.especialidad ? "Especialidad:" : "Categoría:"}</Text>
                                 <Text style={theme.value}>{perfil.especialidad ?? perfil.tipodecategoria ?? "Personal"}</Text>
                             </View>
                         </View>
