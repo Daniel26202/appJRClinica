@@ -55,9 +55,13 @@ const formatearFecha = (date) => {
 
 export function Home() {
     const [refrescando, setRefrescando] = useState(false);
-    const { puede } = usePermisos();
+    const { puede, usuario } = usePermisos();
     const puedeCitas = puede("Citas");
     const puedeEstadisticas = puede("Estadisticas");
+
+    // Datos para la tarjeta azul cuando el rol no puede consultar Citas.
+    const nombreUsuario = `${usuario?.nombre ?? ""} ${usuario?.apellido ?? ""}`.trim();
+    const cargoUsuario = usuario?.rol ?? "";
 
     const { citas, cargando, error, onPullToRefresh: onPullToRefreshCitas } = useCitas({ enabled: puedeCitas });
 
@@ -174,9 +178,17 @@ export function Home() {
         >
             <View style={styles.content}>
                 <Card color={"#387adf"}>
-                    <Text style={styles.title_card}>
-                        Pacientes Recuperados: {cargandoResumen ? "..." : resumen ? resumen.recuperados : "—"}
-                    </Text>
+                    {puedeCitas ? (
+                        <Text style={styles.title_card}>
+                            Pacientes Recuperados: {cargandoResumen ? "..." : resumen ? resumen.recuperados : "—"}
+                        </Text>
+                    ) : (
+                        <View style={styles.welcomeCard}>
+                            <Text style={styles.welcomeName}>{nombreUsuario || "Usuario"}</Text>
+                            {cargoUsuario ? <Text style={styles.welcomeRole}>Cargo: {cargoUsuario}</Text> : null}
+                            <Text style={styles.welcomeText}>Bienvenido</Text>
+                        </View>
+                    )}
                 </Card>
 
                 <View style={styles.cardsContainer}>
@@ -188,11 +200,13 @@ export function Home() {
                         </Card>
                     )}
 
-                    <Card color={DarkMode ? "#1e1e1e" : "#fff"}>
-                        <Text style={theme.sub_title_card}>
-                            Pacientes atendidos: {cargandoResumen ? "..." : resumen ? resumen.atendidos : "—"}
-                        </Text>
-                    </Card>
+                    {puedeCitas && (
+                        <Card color={DarkMode ? "#1e1e1e" : "#fff"}>
+                            <Text style={theme.sub_title_card}>
+                                Pacientes atendidos: {cargandoResumen ? "..." : resumen ? resumen.atendidos : "—"}
+                            </Text>
+                        </Card>
+                    )}
 
                     {puedeEstadisticas && (
                         <>
@@ -307,5 +321,9 @@ const styles = StyleSheet.create({
     content: { padding: 16 },
     cardsContainer: { marginTop: 10 },
     title_card: { fontSize: 24, fontWeight: "bold", color: "#ffffffff", marginBottom: 20, textAlign: "center" },
+    welcomeCard: { alignItems: "center", paddingVertical: 4 },
+    welcomeName: { fontSize: 22, fontWeight: "700", color: "#fff", textAlign: "center" },
+    welcomeRole: { fontSize: 15, color: "#eaf2ff", marginTop: 2, textAlign: "center" },
+    welcomeText: { fontSize: 16, color: "#fff", marginTop: 10, textAlign: "center" },
     modalFondo: { flex: 1, justifyContent: "center", backgroundColor: "rgba(0,0,0,0.5)", padding: 20 },
 });
