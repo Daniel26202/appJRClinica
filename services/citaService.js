@@ -7,5 +7,8 @@ export const citaService = {
         return await api.get("Citas/citasHoyCompletasApk");
     },
 
-};
+    obtenerResumen: async () => {
+        return await api.get("Citas/resumenApk");
+    },
 
+};

@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { estadisticasService } from "../services/estadisticasService";
 
-export function useEstadisticas() {
+export function useEstadisticas({ enabled = true } = {}) {
     const [especialidades, setEspecialidades] = useState([]);
     const [totalEspecialidades, setTotalEspecialidades] = useState(0);
     const [cargandoEspecialidades, setCargandoEspecialidades] = useState(false);
@@ -13,6 +13,8 @@ export function useEstadisticas() {
     const [errorSintomas, setErrorSintomas] = useState(null);
 
     const cargarEspecialidades = useCallback(async (fechaInicio = null, fechaFinal = null) => {
+        if (!enabled) return;
+
         setCargandoEspecialidades(true);
         setErrorEspecialidades(null);
         try {
@@ -29,9 +31,11 @@ export function useEstadisticas() {
         } finally {
             setCargandoEspecialidades(false);
         }
-    }, []);
+    }, [enabled]);
 
     const cargarSintomas = useCallback(async (fechaInicio = null, fechaFinal = null) => {
+        if (!enabled) return;
+
         setCargandoSintomas(true);
         setErrorSintomas(null);
         try {
@@ -48,17 +52,28 @@ export function useEstadisticas() {
         } finally {
             setCargandoSintomas(false);
         }
-    }, []);
+    }, [enabled]);
 
     // combina ambas cargas en una sola llamada para el pull-to-refresh de Home
     const refrescarTodo = useCallback(async () => {
+        if (!enabled) return;
         await Promise.all([cargarEspecialidades(), cargarSintomas()]);
-    }, [cargarEspecialidades, cargarSintomas]);
+    }, [cargarEspecialidades, cargarSintomas, enabled]);
 
     useEffect(() => {
+        if (!enabled) {
+            setEspecialidades([]);
+            setSintomas([]);
+            setCargandoEspecialidades(false);
+            setCargandoSintomas(false);
+            setErrorEspecialidades(null);
+            setErrorSintomas(null);
+            return;
+        }
+
         cargarEspecialidades();
         cargarSintomas();
-    }, [cargarEspecialidades, cargarSintomas]);
+    }, [cargarEspecialidades, cargarSintomas, enabled]);
 
     return {
         especialidades,

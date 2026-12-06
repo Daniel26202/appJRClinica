@@ -6,18 +6,19 @@ import { HomeStackScreen, SettingsStackScreen, ProfileStackScreen, Hospitalizati
 import { useTheme } from "../hooks/useTheme";
 // para el drawer personalizado (con el botón de cerrar sesión al final)
 import { DrawerContent } from "../components/nav/DrawerContent";
+import { PermisosProvider, usePermisos } from "../hooks/usePermisos";
 
 const Drawer = createDrawerNavigator();
 
-export function MainDrawer() {
+function DrawerNavigator() {
     const { DarkMode } = useTheme();
-    return (
-        //
+    const { puede } = usePermisos();
 
+    return (
         <Drawer.Navigator
             // para colocar un drawer personalizado (con el botón de cerrar sesión al final)
             drawerContent={(props) => <DrawerContent {...props} />}
-            
+
             screenOptions={{
                 headerShown: false,
                 drawerActiveTintColor: "#387adf",
@@ -33,20 +34,24 @@ export function MainDrawer() {
                     drawerIcon: ({ color, size }) => <Ionicons name="home" size={size} color={color} />,
                 }}
             />
-            <Drawer.Screen
-                name="Citas"
-                component={CitasStackScreen}
-                options={{
-                    drawerIcon: ({ color, size }) => <Ionicons name="calendar" size={size} color={color} />,
-                }}
-            />
-            <Drawer.Screen
-                name="Hospitalización"
-                component={HospitalizationStackScreen}
-                options={{
-                    drawerIcon: ({ color, size }) => <Ionicons name="bed" size={size} color={color} />,
-                }}
-            />
+            {puede("Citas") && (
+                <Drawer.Screen
+                    name="Citas"
+                    component={CitasStackScreen}
+                    options={{
+                        drawerIcon: ({ color, size }) => <Ionicons name="calendar" size={size} color={color} />,
+                    }}
+                />
+            )}
+            {puede("Hospitalizacion") && (
+                <Drawer.Screen
+                    name="Hospitalización"
+                    component={HospitalizationStackScreen}
+                    options={{
+                        drawerIcon: ({ color, size }) => <Ionicons name="bed" size={size} color={color} />,
+                    }}
+                />
+            )}
             <Drawer.Screen
                 name="Mi Perfil"
                 component={ProfileStackScreen}
@@ -62,5 +67,13 @@ export function MainDrawer() {
                 }}
             />
         </Drawer.Navigator>
+    );
+}
+
+export function MainDrawer() {
+    return (
+        <PermisosProvider>
+            <DrawerNavigator />
+        </PermisosProvider>
     );
 }

@@ -17,6 +17,8 @@ import { SubmitButton } from "../components/SubmitButton";
 import { useTheme } from "../hooks/useTheme";
 import { useCitas } from "../hooks/useCitas";
 import { useEstadisticas } from "../hooks/useEstadisticas";
+import { useResumenInicio } from "../hooks/useResumenInicio";
+import { usePermisos } from "../hooks/usePermisos";
 import * as Print from "expo-print";
 import * as Sharing from "expo-sharing";
 
@@ -53,13 +55,19 @@ const formatearFecha = (date) => {
 
 export function Home() {
     const [refrescando, setRefrescando] = useState(false);
+    const { puede } = usePermisos();
+    const puedeCitas = puede("Citas");
+    const puedeEstadisticas = puede("Estadisticas");
 
-    const onPullToRefresh = async () => {
-        setRefrescando(true);
-        await Promise.all([onPullToRefreshCitas(), refrescarTodo()]);
-        setRefrescando(false);
-    };
-    const { citas, cargando, error, onPullToRefresh: onPullToRefreshCitas } = useCitas();
+    const { citas, cargando, error, onPullToRefresh: onPullToRefreshCitas } = useCitas({ enabled: puedeCitas });
+
+    // Cifras del panel. Si el usuario es doctor, el backend las limita a su
+    // propia agenda y a sus pacientes (no se calculan en la app).
+    const {
+        resumen,
+        cargando: cargandoResumen,
+        recargar: recargarResumen,
+    } = useResumenInicio({ enabled: puedeCitas });
 
     const {
         especialidades,
@@ -73,7 +81,16 @@ export function Home() {
         errorSintomas,
         cargarSintomas,
         refrescarTodo,
-    } = useEstadisticas();
+    } = useEstadisticas({ enabled: puedeEstadisticas });
+
+    const onPullToRefresh = async () => {
+        setRefrescando(true);
+        const tareas = [];
+        if (puedeCitas) tareas.push(onPullToRefreshCitas(), recargarResumen());
+        if (puedeEstadisticas) tareas.push(refrescarTodo());
+        await Promise.all(tareas);
+        setRefrescando(false);
+    };
 
     const { DarkMode, theme } = useTheme();
     const { width: windowWidth } = useWindowDimensions();
@@ -157,78 +174,88 @@ export function Home() {
         >
             <View style={styles.content}>
                 <Card color={"#387adf"}>
-                    <Text style={styles.title_card}>Pacientes Recuperados: 2</Text>
+                    <Text style={styles.title_card}>
+                        Pacientes Recuperados: {cargandoResumen ? "..." : resumen ? resumen.recuperados : "—"}
+                    </Text>
                 </Card>
 
                 <View style={styles.cardsContainer}>
+                    {puedeCitas && (
+                        <Card color={DarkMode ? "#1e1e1e" : "#fff"}>
+                            <Text style={theme.sub_title_card}>
+                                Citas para hoy: {error ? "Error" : cargando ? "Cargando..." : (resumen?.citas_hoy ?? citas.length)}
+                            </Text>
+                        </Card>
+                    )}
+
                     <Card color={DarkMode ? "#1e1e1e" : "#fff"}>
                         <Text style={theme.sub_title_card}>
-                            Citas para hoy: {error ? "Error" : cargando ? "Cargando..." : citas.length}
+                            Pacientes atendidos: {cargandoResumen ? "..." : resumen ? resumen.atendidos : "—"}
                         </Text>
                     </Card>
 
-                    <Card color={DarkMode ? "#1e1e1e" : "#fff"}>
-                        <Text style={theme.sub_title_card}>Pacientes atendidos: 156</Text>
-                    </Card>
-
-                    {/* Especialidades */}
-                    <Card color={DarkMode ? "#1e1e1e" : "#fff"}>
-                        <Text style={theme.sub_title_card}>Especialidades más solicitadas</Text>
-                        {cargandoEspecialidades ? (
-                            <Text style={{ textAlign: "center", padding: 20 }}>Cargando...</Text>
-                        ) : errorEspecialidades ? (
-                            <Text style={{ textAlign: "center", padding: 20, color: "#e74c3c" }}>{errorEspecialidades}</Text>
-                        ) : dataEspecialidadesPie.length > 0 ? (
-                            <PieChart
-                                data={dataEspecialidadesPie}
-                                width={PIE_INNER}
-                                height={200}
-                                chartConfig={chartConfig}
-                                accessor="population"
-                                backgroundColor="transparent"
-                                paddingLeft="10"
-                                center={[8, 0]}
-                                absolute
-                                style={{ alignSelf: "center" }}
-                            />
-                        ) : (
-                            <Text style={{ textAlign: "center", padding: 20 }}>No hay datos para mostrar.</Text>
-                        )}
-                        <View style={{ flexDirection: "row", gap: 8 }}>
-                            <SubmitButton title={"Filtrar"} onPress={() => abrirFiltro("especialidades")} />
-                            <SubmitButton title={"Generar Reporte"} onPress={generarReporteEspecialidades} />
-                        </View>
-                    </Card>
-
-                    {/* Síntomas */}
-                    <Card color={DarkMode ? "#1e1e1e" : "#fff"}>
-                        <Text style={theme.sub_title_card}>Síntomas más comunes</Text>
-                        <View style={{ alignItems: "center" }}>
-                            {cargandoSintomas ? (
-                                <Text style={{ textAlign: "center", padding: 20 }}>Cargando...</Text>
-                            ) : errorSintomas ? (
-                                <Text style={{ textAlign: "center", padding: 20, color: "#e74c3c" }}>{errorSintomas}</Text>
-                            ) : sintomas.length > 0 ? (
-                                <ScrollView horizontal>
-                                    <BarChart
-                                        data={dataSintomasBar}
-                                        width={Math.max(windowWidth, 400)}
-                                        height={220}
-                                        chartConfig={DarkMode ? chartConfigDark : chartConfig}
-                                        verticalLabelRotation={30}
-                                        fromZero={true}
-                                        style={{ marginVertical: 8, borderRadius: 12 }}
+                    {puedeEstadisticas && (
+                        <>
+                            {/* Especialidades */}
+                            <Card color={DarkMode ? "#1e1e1e" : "#fff"}>
+                                <Text style={theme.sub_title_card}>Especialidades más solicitadas</Text>
+                                {cargandoEspecialidades ? (
+                                    <Text style={{ textAlign: "center", padding: 20 }}>Cargando...</Text>
+                                ) : errorEspecialidades ? (
+                                    <Text style={{ textAlign: "center", padding: 20, color: "#e74c3c" }}>{errorEspecialidades}</Text>
+                                ) : dataEspecialidadesPie.length > 0 ? (
+                                    <PieChart
+                                        data={dataEspecialidadesPie}
+                                        width={PIE_INNER}
+                                        height={200}
+                                        chartConfig={chartConfig}
+                                        accessor="population"
+                                        backgroundColor="transparent"
+                                        paddingLeft="10"
+                                        center={[8, 0]}
+                                        absolute
+                                        style={{ alignSelf: "center" }}
                                     />
-                                </ScrollView>
-                            ) : (
-                                <Text style={{ textAlign: "center", padding: 20 }}>No hay datos para mostrar.</Text>
-                            )}
-                        </View>
-                        <View style={{ flexDirection: "row", gap: 8 }}>
-                            <SubmitButton title={"Filtrar"} onPress={() => abrirFiltro("sintomas")} />
-                            <SubmitButton title={"Generar Reporte"} onPress={generarReporteSintomas} />
-                        </View>
-                    </Card>
+                                ) : (
+                                    <Text style={{ textAlign: "center", padding: 20 }}>No hay datos para mostrar.</Text>
+                                )}
+                                <View style={{ flexDirection: "row", gap: 8 }}>
+                                    <SubmitButton title={"Filtrar"} onPress={() => abrirFiltro("especialidades")} />
+                                    <SubmitButton title={"Generar Reporte"} onPress={generarReporteEspecialidades} />
+                                </View>
+                            </Card>
+
+                            {/* Síntomas */}
+                            <Card color={DarkMode ? "#1e1e1e" : "#fff"}>
+                                <Text style={theme.sub_title_card}>Síntomas más comunes</Text>
+                                <View style={{ alignItems: "center" }}>
+                                    {cargandoSintomas ? (
+                                        <Text style={{ textAlign: "center", padding: 20 }}>Cargando...</Text>
+                                    ) : errorSintomas ? (
+                                        <Text style={{ textAlign: "center", padding: 20, color: "#e74c3c" }}>{errorSintomas}</Text>
+                                    ) : sintomas.length > 0 ? (
+                                        <ScrollView horizontal>
+                                            <BarChart
+                                                data={dataSintomasBar}
+                                                width={Math.max(windowWidth, 400)}
+                                                height={220}
+                                                chartConfig={DarkMode ? chartConfigDark : chartConfig}
+                                                verticalLabelRotation={30}
+                                                fromZero={true}
+                                                style={{ marginVertical: 8, borderRadius: 12 }}
+                                            />
+                                        </ScrollView>
+                                    ) : (
+                                        <Text style={{ textAlign: "center", padding: 20 }}>No hay datos para mostrar.</Text>
+                                    )}
+                                </View>
+                                <View style={{ flexDirection: "row", gap: 8 }}>
+                                    <SubmitButton title={"Filtrar"} onPress={() => abrirFiltro("sintomas")} />
+                                    <SubmitButton title={"Generar Reporte"} onPress={generarReporteSintomas} />
+                                </View>
+                            </Card>
+                        </>
+                    )}
                 </View>
             </View>
 

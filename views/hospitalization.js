@@ -8,11 +8,15 @@ import { HDaySummaryItem } from "../components/hospitalization/HDaySummaryItem";
 import { HPatientCard } from "../components/hospitalization/HPatientCard";
 import { useTheme } from "../hooks/useTheme";
 import { useHospitalizacion } from "../hooks/useHospitalizacion";
+import { usePermisos } from "../hooks/usePermisos";
 
 export const Hospitalization = () => {
     const { theme } = useTheme();
+    const { puede } = usePermisos();
 
-    const { pacientes, stats, cargando, refrescando, error, onPullToRefresh } = useHospitalizacion();
+    const { pacientes, stats, cargando, refrescando, error, onPullToRefresh } = useHospitalizacion({
+        enabled: puede("Hospitalizacion"),
+    });
 
     const getStatusColor = (status) => {
         switch (status) {

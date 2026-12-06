@@ -5,7 +5,7 @@ import { citaService } from "../services/citaService";
 // 15 seg
 const INTERVALO_REFRESH_MS = 15000;
 
-export function useCitas() {
+export function useCitas({ enabled = true } = {}) {
     const [citas, setCitas] = useState([]);
     // loader de pantalla completa (solo 1ra carga)
     const [cargando, setCargando] = useState(false);
@@ -32,6 +32,8 @@ export function useCitas() {
 
     // silencioso = true -> no muestra loader de pantalla completa (se usa en el polling)
     const cargarCitas = useCallback(async ({ silencioso = false } = {}) => {
+        if (!enabled) return;
+
         if (!silencioso) {
             setCargando(true);
         }
@@ -51,7 +53,7 @@ export function useCitas() {
         } finally {
             setCargando(false);
         }
-    }, []);
+    }, [enabled]);
 
     // Lo que usa el pull-to-refresh (RefreshControl)
     const onPullToRefresh = useCallback(async () => {
@@ -62,6 +64,13 @@ export function useCitas() {
 
     // Maneja el ciclo de vida del polling: arranca, se detiene en background, se reanuda en foreground
     useEffect(() => {
+        if (!enabled) {
+            setCitas([]);
+            setCargando(false);
+            setError(null);
+            return undefined;
+        }
+
         // carga inicial (con loader grande)
         cargarCitas();
 
@@ -97,7 +106,7 @@ export function useCitas() {
             detenerPolling();
             subscription.remove();
         };
-    }, [cargarCitas]);
+    }, [cargarCitas, enabled]);
 
     return {
         citas,

@@ -17,7 +17,7 @@ function mapearSeveridad(severidad) {
     }
 }
 
-export function useHospitalizacion() {
+export function useHospitalizacion({ enabled = true } = {}) {
     const [pacientes, setPacientes] = useState([]);
     const [stats, setStats] = useState({
         total_camas: 2,
@@ -34,6 +34,8 @@ export function useHospitalizacion() {
     const intervalRef = useRef(null);
 
     const cargar = useCallback(async ({ silencioso = false } = {}) => {
+        if (!enabled) return;
+
         if (!silencioso) {
             setCargando(true);
         }
@@ -71,7 +73,7 @@ export function useHospitalizacion() {
         } finally {
             setCargando(false);
         }
-    }, []);
+    }, [enabled]);
 
     const onPullToRefresh = useCallback(async () => {
         setRefrescando(true);
@@ -80,6 +82,13 @@ export function useHospitalizacion() {
     }, [cargar]);
 
     useEffect(() => {
+        if (!enabled) {
+            setPacientes([]);
+            setCargando(false);
+            setError(null);
+            return undefined;
+        }
+
         cargar();
 
         const iniciarPolling = () => {
@@ -111,7 +120,7 @@ export function useHospitalizacion() {
             detenerPolling();
             subscription.remove();
         };
-    }, [cargar]);
+    }, [cargar, enabled]);
 
     return {
         pacientes,

@@ -2,19 +2,41 @@ import React, { useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Modal, FlatList, Pressable } from "react-native";
 import { useTheme } from "../../hooks/useTheme";
 
-const Header = ({ doctor, specialty, date, listaDoctores = [], onSelectDoctor }) => {
+const Header = ({
+    doctor,
+    specialty,
+    date,
+    listaDoctores = [],
+    onSelectDoctor,
+    mostrarSelector = true,
+    textoVacio = "No hay doctores con citas disponibles",
+}) => {
     const { theme, DarkMode } = useTheme();
     const [modalVisible, setModalVisible] = useState(false);
+
+    // Un doctor solo ve su propia agenda: sin desplegable.
+    // Un usuario sin doctores con citas hoy ve un aviso en lugar del selector vacío.
+    const sinDoctores = mostrarSelector && listaDoctores.length === 0;
 
     return (
         <View>
             <View style={theme.header}>
                 <View style={styles.headerContent}>
-                    <View>
-                        {/* El nombre del doctor ahora es un botón desplegable */}
-                        <TouchableOpacity activeOpacity={0.7} onPress={() => setModalVisible(true)} style={styles.selectorButton}>
-                            <Text style={theme.doctorName}>{doctor} ▾</Text>
-                        </TouchableOpacity>
+                    <View style={sinDoctores ? styles.headerInfo : null}>
+                        {!mostrarSelector ? (
+                            <Text style={theme.doctorName}>{doctor}</Text>
+                        ) : sinDoctores ? (
+                            <Text style={[theme.doctorName, styles.sinDoctores]}>{textoVacio}</Text>
+                        ) : (
+                            /* El nombre del doctor es un botón desplegable */
+                            <TouchableOpacity
+                                activeOpacity={0.7}
+                                onPress={() => setModalVisible(true)}
+                                style={styles.selectorButton}
+                            >
+                                <Text style={theme.doctorName}>{doctor} ▾</Text>
+                            </TouchableOpacity>
+                        )}
 
                         <Text style={theme.doctorSpecialty}>{specialty}</Text>
                     </View>
@@ -93,6 +115,18 @@ const styles = StyleSheet.create({
     selectorButton: {
         flexDirection: "row",
         alignItems: "center",
+    },
+    // Solo se usa en el aviso de "sin doctores": ocupa el ancho del
+    // encabezado y lo centra donde iría el nombre del doctor.
+    headerInfo: {
+        flex: 1,
+        justifyContent: "center",
+        flexDirection: "row",
+    },
+    sinDoctores: {
+        fontSize: 18,
+        textAlign: "center",
+        alignSelf: "stretch",
     },
     /* Estilos del selector interactivo */
     modalOverlay: {

@@ -11,15 +11,17 @@ import StatusBarCustom from "../components/cita/statusCard";
 import { getTipoInfo, formatFecha } from "../components/cita/utilities";
 import { useTheme } from "../hooks/useTheme";
 import { useCitas } from "../hooks/useCitas";
+import { usePermisos } from "../hooks/usePermisos";
 
 export const Citas = () => {
     const { theme } = useTheme();
+    const { esDoctor, usuario, cargando: cargandoPermisos } = usePermisos();
 
     const { citas, cargando, refrescando, error, onPullToRefresh } = useCitas();
     const [doctorActual, setDoctorActual] = useState(null);
 
     // --- Estado de carga inicial (solo la primera vez) ---
-    if (cargando)
+    if (cargando || cargandoPermisos)
         return (
             <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
                 <ActivityIndicator size="large" color="#387adf" />
@@ -37,8 +39,16 @@ export const Citas = () => {
 
     // Extraemos doctores únicos de las citas que llegaron del backend
     const listaDoctores = [...new Map(citas.map((c) => [c.doctor, { id: c.doctor, nombre: c.doctor }])).values()];
-    // Si no eligió ninguno aún, mostramos el primero automáticamente
-    const doctorSeleccionado = doctorActual ?? listaDoctores[0]?.nombre ?? "";
+
+    // Nombre del doctor autenticado (viene del bootstrap de permisos)
+    const nombreDoctor = `${usuario?.nombre ?? ""} ${usuario?.apellido ?? ""}`.trim();
+
+    // Si el usuario es doctor, no puede cambiar de médico: el backend ya le
+    // devuelve únicamente sus citas. Se usa el nombre que viene en las citas
+    // y, si hoy no tiene ninguna, el de su perfil.
+    const doctorSeleccionado = esDoctor
+        ? (listaDoctores[0]?.nombre || nombreDoctor)
+        : (doctorActual ?? listaDoctores[0]?.nombre ?? "");
 
     // Especialidad del doctor seleccionado para mostrar en el header
     const especialidad = citas.find((c) => c.doctor === doctorSeleccionado)?.especialidad ?? "";
@@ -74,15 +84,15 @@ export const Citas = () => {
                     date={formatFecha(new Date())}
                     listaDoctores={listaDoctores}
                     onSelectDoctor={(nombre) => setDoctorActual(nombre)}
+                    mostrarSelector={!esDoctor}
+                    textoVacio="No hay doctores con citas disponibles"
                 />
 
                 {/* Estadísticas */}
                 <Stats stats={stats} />
 
                 {/* Lista de citas del doctor seleccionado */}
-                {citasDelDoctor.length === 0 ? (
-                    <Text style={styles.sinCitas}>Sin citas para hoy</Text>
-                ) : (
+                {citasDelDoctor.length > 0 ? (
                     citasDelDoctor.map((cita, index) => (
                         <CitaCard
                             key={cita.id_cita}
@@ -92,7 +102,9 @@ export const Citas = () => {
                             cambiarEstadoCita={() => {}}
                         />
                     ))
-                )}
+                ) : doctorSeleccionado ? (
+                    <Text style={styles.sinCitas}>Sin citas para hoy</Text>
+                ) : null}
             </ScrollView>
 
             {/* Barra de estado inferior */}
